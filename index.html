@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src data:; media-src blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IEWEw9f6sIqsPF6hIU0htQNJzEwSodSh+xazFNtubFU=' 'strict-dynamic'; script-src-attr 'none'; frame-src 'none'; style-src 'sha256-03Z0MTMLIfbeXqX5gHjnzmJOvlefi58fNVtxJnu/a2E='; img-src data:; media-src blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Record audio from one browser tab. Trim silence, preview the recording and save MP3 or WAV directly on your device.">
 <title>Tab Recorder</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23142939'/%3E%3Ccircle cx='20' cy='20' r='11' fill='%23fc6744'/%3E%3C/svg%3E">
 <style>
@@ -43,7 +45,7 @@ h1{font:700 28px/1.2 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-sp
 [data-state=live] .chip{color:#ffad8d}
 [data-state=live] .chip:before{background:#ff7144;box-shadow:0 0 9px #ff7144a6}
 .time{font:500 clamp(48px,8vw,76px)/1.15 "Bahnschrift","Segoe UI",sans-serif;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;white-space:nowrap;margin:5px 0 14px}
-.time span{font-size:.61em;color:#aec7d4;letter-spacing:0}
+.time .digits{font-weight:inherit}.time span{font-size:.61em;color:#aec7d4;letter-spacing:0}
 .meter{gap:10px;margin-top:5px;color:#a9c2cf;font:600 12px/1.1 "Consolas",monospace}
 .track{height:9px;flex:1;position:relative;background:#354c59;mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px)}
 .track b{display:block;position:absolute;inset:0;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,var(--meter) 0 78%,#ffc16b 78% 92%,#ff7651 92%)}
@@ -92,7 +94,7 @@ dialog button{min-width:60px;min-height:40px;color:var(--teal)}
 dialog p,li{margin:12px 0}
 dialog ol{padding-left:21px}
 dialog details{margin-top:12px;color:var(--quiet);font-size:13px}
-summary{cursor:pointer}
+.notice{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}summary{cursor:pointer}
 @media(max-width:720px){
  .deck{padding:18px}.screen{padding:16px 21px 16px 9px;gap:4%;grid-template-columns:1.1fr 1fr}
  .time{font-size:clamp(37px,8.4vw,62px)}
@@ -142,7 +144,7 @@ summary{cursor:pointer}
 <g transform="translate(276 84)"><circle r="80" fill="#0c1b24" stroke="#8297a5"/><circle r="47" fill="url(#tape)"/><g fill="none" stroke="#805d4c" stroke-width=".7"><circle r="44"/><circle r="39"/></g><g transform="rotate(-20)"><use href="#wheel" class="spin"/></g></g>
 </svg>
 <div class="readout"><div id="status" class="chip" role="status">Ready</div>
-<div class="time"><b id="clock" style="font-weight:inherit">00:00</b><span id="frac">.0</span></div>
+<div class="time"><b id="clock" class="digits">00:00</b><span id="frac">.0</span></div>
 <div class="meter">L<div class="track"><b id="left"></b></div></div><div class="meter">R<div class="track"><b id="right"></b></div></div></div>
 </div>
 <div class="transport"><button class="action" id="record">Record a tab</button>
@@ -170,9 +172,9 @@ summary{cursor:pointer}
 <li>Listen to the preview, check the name, and save. MP3 works well for offline listening. WAV keeps the captured samples uncompressed. Keep this tab open until you have the file.</li></ol>
 <p>If the meters stay dark, check playback and make sure the selected tab is sharing sound. Keep your computer awake.</p>
 <p>Use desktop Chrome or Edge. Record only audio you have permission to keep. Get everyone’s consent before recording a conversation.</p></div>
-<div id="privacy" hidden><p>Tab Recorder runs in this file. It never asks for your microphone. It only accepts a browser tab you select, discards the picture, and stops sharing when recording ends.</p>
-<p>Audio stays in memory until you save it or close the page. Closing the page discards unsaved audio. Saved files stay on your computer. This file never uploads audio. The software credits below link to external sites.</p>
-<p>MP3 encoding runs locally with <a href="https://lame.sourceforge.io/" target="_blank" rel="noreferrer">LAME</a> via <a href="https://github.com/shijinyu/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c" target="_blank" rel="noreferrer">@breezystack/lamejs 1.2.7</a> by Alex Zhukov and contributors, bundled unmodified. <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noreferrer">LGPL 3.0</a>. The replaceable encoding library is in the script named “lame”.</p><details><summary>Encoding library licenses</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit">GNU LESSER GENERAL PUBLIC LICENSE
+<div id="privacy" hidden><p>Tab Recorder runs in your browser. It never asks for your microphone. It only accepts a browser tab you select, discards the picture, and stops sharing when recording ends.</p>
+<p>Audio stays in memory until you save it or close the page. Closing the page discards unsaved audio. Saved files stay on your computer. This app never uploads audio. When you open the web version, the hosting provider receives the page request and can log your IP address. The software credits below link to external sites.</p>
+<p>MP3 encoding runs locally with <a href="https://lame.sourceforge.io/" target="_blank" rel="noreferrer">LAME</a> via <a href="https://github.com/shijinyu/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c" target="_blank" rel="noreferrer">@breezystack/lamejs 1.2.7</a> by Alex Zhukov and contributors, bundled unmodified. <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noreferrer">LGPL 3.0</a>. The replaceable encoding library is in the script named “lame”.</p><details><summary>Encoding library licenses</summary><pre class="notice">GNU LESSER GENERAL PUBLIC LICENSE
 Version 3, 29 June 2007
 
 Copyright (C) 2007 Free Software Foundation, Inc. &lt;http://fsf.org/&gt;
@@ -589,6 +591,11 @@ onmessage = ({data:{pcm,rate}}) => {
 </script>
 <script>
 'use strict'
+// Require a top-level page so another site cannot overlay the sharing or save controls.
+if (window.self !== window.top) {
+  document.body.textContent = 'Open Tab Recorder directly in its own tab to record.'
+  throw new Error('Embedded recording is disabled.')
+}
 const $ = id => document.getElementById(id)
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(el=>[el.id,el]))
 const intro = ui.hint.textContent
